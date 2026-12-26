@@ -21,8 +21,8 @@
 #define  SMT_DISABLE			BIT(8)
 #define CORE_ENABLE			0x24
 
-/* APs start at the end of the bootblock that the PSP copied to DRAM, as the BSP did. */
-#define AP_RESET_CODE_END		CONFIG_ROMSTAGE_ADDR
+/* APs start at the end of the image that the PSP copied to DRAM, as the BSP did. */
+#define AP_RESET_CODE_END		CONFIG_VERMEER_RESET_CODE_END
 
 /* See ap_reset.S */
 extern struct {

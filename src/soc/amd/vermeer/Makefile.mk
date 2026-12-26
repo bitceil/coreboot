@@ -44,7 +44,7 @@ CPPFLAGS_common += -I$(src)/soc/amd/vermeer/acpi
 CPPFLAGS_common += -I$(src)/soc/amd/picasso/include
 CPPFLAGS_common += -I$(src)/soc/amd/picasso/acpi
 
-ifneq ($(call strip_quotes,$(CONFIG_AMDFW_CONFIG_FILE)),)
+ifneq ($(call strip_quotes,$(CONFIG_VERMEER_VENDOR_BIOS)),)
 
 VENDOR_FW := $(obj)/vendor_fw
 
@@ -55,6 +55,19 @@ $(VENDOR_FW)/promontory19.bin: $(call strip_quotes,$(CONFIG_VERMEER_VENDOR_BIOS)
 	mkdir -p $(@D)
 	tail -c 16777216 $< > $(@D)/bios.rom
 	$(AMDFWREAD) --extract $(@D) --psp-id 0xbc0b0500 $(@D)/bios.rom
+
+# One microcode file per stepping
+define add_microcode
+$(VENDOR_FW)/$(2): $(VENDOR_FW)/promontory19.bin ;
+cbfs-files-y += cpu_microcode_$(1).bin
+cpu_microcode_$(1).bin-file := $(VENDOR_FW)/$(2)
+cpu_microcode_$(1).bin-type := microcode
+cpu_microcode_$(1).bin-align := 16
+endef
+$(eval $(call add_microcode,a210,bios_66_0_3.bin))
+$(eval $(call add_microcode,a212,bios_66_0_0.bin))
+
+ifneq ($(call strip_quotes,$(CONFIG_AMDFW_CONFIG_FILE)),)
 
 $(VENDOR_FW)/fw.cfg: $(call strip_quotes,$(CONFIG_AMDFW_CONFIG_FILE)) $(VENDOR_FW)/promontory19.bin
 	{ echo "FIRMWARE_LOCATION $(@D)"; \
@@ -92,17 +105,7 @@ $(obj)/amdfw.rom: $(BIOSBIN_FILE) $(VENDOR_FW)/fw.cfg $(AMDFWTOOL) $(obj)/fmap_c
 		--flashsize $(CONFIG_ROM_SIZE) \
 		--output $@
 
-# One microcode file per stepping
-define add_microcode
-$(VENDOR_FW)/$(2): $(VENDOR_FW)/promontory19.bin ;
-cbfs-files-y += cpu_microcode_$(1).bin
-cpu_microcode_$(1).bin-file := $(VENDOR_FW)/$(2)
-cpu_microcode_$(1).bin-type := microcode
-cpu_microcode_$(1).bin-align := 16
-endef
-$(eval $(call add_microcode,a210,bios_66_0_3.bin))
-$(eval $(call add_microcode,a212,bios_66_0_0.bin))
-
 endif # CONFIG_AMDFW_CONFIG_FILE
+endif # CONFIG_VERMEER_VENDOR_BIOS
 
 endif

@@ -115,6 +115,12 @@ config ROMSTAGE_SIZE
 	hex
 	default 0x80000
 
+config VERMEER_RESET_CODE_END
+	hex
+	default ROMSTAGE_ADDR
+	help
+	  End of the image that the PSP copied to DRAM. Every thread starts 16 bytes below it.
+
 config SMM_TSEG_SIZE
 	hex
 	default 0x800000 if HAVE_SMI_HANDLER
