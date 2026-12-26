@@ -240,6 +240,7 @@ enum platform platform_identify(char *soc_name);
 bool platform_needs_ish(enum platform platform_type);
 bool platform_needs_auth_files(enum platform platform_type);
 bool platform_is_multi_level(enum platform platform_type);
+void platform_force_single_level(void);
 bool platform_is_second_gen(enum platform platform_type);
 bool platform_has_dir_header_v1(enum platform platform_type);
 bool platform_has_apob_nv_quirk(enum platform platform_type);

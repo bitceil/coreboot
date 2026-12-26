@@ -549,6 +549,8 @@ bool platform_needs_auth_files(enum platform platform_type)
 	return platform_table[platform_type].auth_files_without_unlock;
 }
 
+static bool force_single_level;
+
 /**
  * Check if the platform uses multi-level directory structure.
  * Multi-level means there are separate PSP L1 and PSP L2 directory tables,
@@ -562,7 +564,13 @@ bool platform_needs_auth_files(enum platform platform_type)
  */
 bool platform_is_multi_level(enum platform platform_type)
 {
-	return platform_table[platform_type].is_multi_level;
+	return !force_single_level && platform_table[platform_type].is_multi_level;
+}
+
+/* Some vendors use flat directories on platforms that also support two levels. */
+void platform_force_single_level(void)
+{
+	force_single_level = true;
 }
 
 /**

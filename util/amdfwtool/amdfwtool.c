@@ -629,14 +629,15 @@ static void fill_bios_directory_to_efs(struct embedded_firmware *amd_romsig, voi
 	if (platform_needs_ish(cb_config->soc_id))
 		return;
 
-	if (!platform_is_multi_level(cb_config->soc_id)) {
+	if (cb_config->soc_id == PLATFORM_VERMEER) {
+		/* The same pointer with one and with two levels */
+		amd_romsig->bios2_entry = BUFF_TO_RUN_MODE(*ctx, biosdir, AMD_ADDR_REL_BIOS);
+	} else if (!platform_is_multi_level(cb_config->soc_id)) {
 		/*
 		 * Old SoCs always advertise BHD in EFS. There's no support for A/B
 		 * recovery since it doesn't support PSP L2 tables.
 		 */
 		amd_romsig->bios1_entry = BUFF_TO_RUN_MODE(*ctx, biosdir, AMD_ADDR_REL_BIOS);
-	} else if (cb_config->soc_id == PLATFORM_VERMEER) {
-		amd_romsig->bios2_entry = BUFF_TO_RUN_MODE(*ctx, biosdir, AMD_ADDR_REL_BIOS);
 	} else if (!cb_config->recovery_ab) {
 		/*
 		 * Multi level SoCs only advertise BHD in EFS when not using A/B recovery.

@@ -79,7 +79,8 @@ enum {
 	LONGOPT_ESPI0_CONFIG1	= 268,
 	LONGOPT_ESPI1_CONFIG1	= 269,
 	LONGOPT_SEV_NVRAM_BASE	= 270,
-	LONGOPT_SEV_NVRAM_SIZE	= 271
+	LONGOPT_SEV_NVRAM_SIZE	= 271,
+	LONGOPT_SINGLE_LEVEL	= 272
 };
 
 static const char optstring[] = {AMDFW_OPT_CONFIG, ':',
@@ -94,6 +95,7 @@ static struct option long_options[] = {
 	/* PSP Directory Table items */
 	{"recovery-ab",            no_argument, 0, AMDFW_OPT_RECOVERY_AB },
 	{"recovery-ab-single-copy", no_argument, 0, AMDFW_OPT_RECOVERY_AB_SINGLE_COPY },
+	{"single-level",           no_argument, 0, LONGOPT_SINGLE_LEVEL },
 	{"nvram",            required_argument, 0, AMDFW_OPT_NVRAM },
 	{"variable-nvram-base",     required_argument, 0, AMDFW_OPT_VARIABLE_NVRAM_BASE },
 	{"variable-nvram-size",     required_argument, 0, AMDFW_OPT_VARIABLE_NVRAM_SIZE },
@@ -164,6 +166,7 @@ static void usage(void)
 	printf("--xhci <FILE>                   Add XHCI blob\n");
 	printf("--imc <FILE>                    Add IMC blob\n");
 	printf("--gec <FILE>                    Add GEC blob\n");
+	printf("--single-level                  One PSP and one BIOS directory, without second level\n");
 	printf("--promontory19 <FILE>           Add B550/X570 chipset blob\n");
 
 	printf("\nPSP options:\n");
@@ -559,6 +562,10 @@ int amdfwtool_getopt(int argc, char *argv[], amd_cb_config *cb_config)
 			break;
 		case AMDFW_OPT_SIGNED_ADDR:
 			cb_config->signed_start_addr = strtoull(optarg, NULL, 16);
+			sub = instance = 0;
+			break;
+		case LONGOPT_SINGLE_LEVEL:
+			platform_force_single_level();
 			sub = instance = 0;
 			break;
 		case LONGOPT_SPI_READ_MODE:
