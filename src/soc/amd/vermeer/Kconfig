@@ -146,6 +146,14 @@ config VERMEER_VENDOR_BIOS
 	  the PSP firmware, the memory settings (APCB), the microcode and the chipset firmware
 	  out of it. Without it the result has none of them and doesn't boot.
 
+config VERMEER_SINGLE_LEVEL_AMDFW
+	bool
+	help
+	  Selected by mainboards whose vendor BIOS has one flat PSP directory and one flat BIOS
+	  directory. Such an image has no recovery boot loader (type 3), and its other
+	  firmware may never have been used with a second level. The x86 firmware is not
+	  compressed in these images, so the bootblock isn't either.
+
 config AMDFW_CONFIG_FILE
 	string
 	default "src/soc/amd/vermeer/fw.cfg" if VERMEER_VENDOR_BIOS != ""

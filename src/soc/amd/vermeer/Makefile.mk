@@ -57,7 +57,8 @@ $(VENDOR_FW)/promontory19.bin: $(call strip_quotes,$(CONFIG_VERMEER_VENDOR_BIOS)
 	$(AMDFWREAD) --extract $(@D) --psp-id 0xbc0b0500 $(@D)/bios.rom
 
 $(VENDOR_FW)/fw.cfg: $(call strip_quotes,$(CONFIG_AMDFW_CONFIG_FILE)) $(VENDOR_FW)/promontory19.bin
-	{ echo "FIRMWARE_LOCATION $(@D)"; cat $<; } > $@
+	{ echo "FIRMWARE_LOCATION $(@D)"; \
+	  $(if $(CONFIG_VERMEER_SINGLE_LEVEL_AMDFW),grep -v ^PSPRCVR_FILE,cat) $<; } > $@
 
 BIOSBIN_FILE := $(obj)/amd_biospsp.img
 BIOSBIN_ELF := $(objcbfs)/bootblock_fixed_data.elf
@@ -65,13 +66,15 @@ biosbin_load = $(shell $(READELF_bootblock) -Wl $(BIOSBIN_ELF) | awk '/LOAD/ {pr
 
 $(BIOSBIN_FILE): $(BIOSBIN_ELF) $(AMDCOMPRESS)
 	@printf "    AMDCOMPRS  $(subst $(obj)/,,$(@))\n"
-	$(AMDCOMPRESS) --infile $< --outfile $@ --compress --maxsize $(call biosbin_load,5)
+	$(AMDCOMPRESS) --infile $< --outfile $@ \
+		$(if $(CONFIG_VERMEER_SINGLE_LEVEL_AMDFW),--elfcopy,--compress) --maxsize $(call biosbin_load,5)
 
 $(obj)/amdfw.rom: $(BIOSBIN_FILE) $(VENDOR_FW)/fw.cfg $(AMDFWTOOL) $(obj)/fmap_config.h
 	@printf "    AMDFWTOOL  $(subst $(obj)/,,$(@))\n"
 	$(AMDFWTOOL) $(OPT_DEBUG_AMDFWTOOL) \
 		--config $(VENDOR_FW)/fw.cfg \
 		--use-pspsecureos \
+		$(if $(CONFIG_VERMEER_SINGLE_LEVEL_AMDFW),--single-level) \
 		--soft-fuse $(CONFIG_PSP_SOFTFUSE) \
 		--promontory19 $(VENDOR_FW)/promontory19.bin \
 		--sub 1 --instance 0 --apcb $(VENDOR_FW)/bios_60_1_0.bin \
@@ -79,6 +82,7 @@ $(obj)/amdfw.rom: $(BIOSBIN_FILE) $(VENDOR_FW)/fw.cfg $(AMDFWTOOL) $(obj)/fmap_c
 		--sub 1 --instance 18 --apcb $(VENDOR_FW)/bios_68_1_8.bin \
 		--apob-base $(CONFIG_PSP_APOB_DRAM_ADDRESS) \
 		--bios-bin $(BIOSBIN_FILE) \
+		$(if $(CONFIG_VERMEER_SINGLE_LEVEL_AMDFW),--bios-bin-uncomp) \
 		--bios-bin-dest $(call biosbin_load,3) \
 		--bios-uncomp-size $(call biosbin_load,5) \
 		--spi-read-mode $(CONFIG_EFS_SPI_READ_MODE) \
