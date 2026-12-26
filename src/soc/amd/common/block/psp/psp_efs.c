@@ -94,11 +94,11 @@ size_t efs_read_promontory_fw(void *buf)
 	}
 
 	if (fw_size > 256 * KiB) {
-		printk(BIOS_DEBUG, "Found Promontory FW too big (size: %lx)\n", fw_size);
+		printk(BIOS_DEBUG, "Found Promontory FW too big (size: %zx)\n", fw_size);
 		return 0;
 	}
 
-	printk(BIOS_DEBUG, "Found Promontory FW @ 0x%08x (size: %lx)\n",
+	printk(BIOS_DEBUG, "Found Promontory FW @ 0x%08x (size: %zx)\n",
 		offset, fw_size);
 
 	read_bytes = rdev_readat(boot_dev, buf, offset, fw_size);
