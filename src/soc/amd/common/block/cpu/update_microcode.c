@@ -7,6 +7,7 @@
 #include <cpu/amd/microcode.h>
 #include <cpu/amd/msr.h>
 #include <cpu/cpu.h>
+#include <cpu/x86/lapic.h>
 #include <cpu/x86/msr.h>
 #include <stdio.h>
 #include <timestamp.h>
@@ -66,6 +67,10 @@ void amd_apply_microcode_patch(void)
 		return;
 	}
 
+	/* The threads of a core share the microcode. The vendor BIOS loads it on the first one. */
+	if (initial_lapicid() % get_threads_per_core())
+		return;
+
 	if (!amd_microcode_update_needed(ucode))
 		return;
 
@@ -119,7 +124,13 @@ void amd_load_microcode_from_cbfs(void)
 	equivalent_processor_rev_id = get_equivalent_processor_rev_id();
 	snprintf(name, sizeof(name), CPU_MICROCODE_BLOB_FORMAT, equivalent_processor_rev_id);
 
-	ucode = cbfs_map(name, NULL);
+	/*
+	 * Not from the mapped flash: while another thread writes to the flash log, reading it
+	 * fails and the update raises #GP.
+	 */
+	static uint8_t ram[8 * KiB] __aligned(16);
+
+	ucode = cbfs_load(name, ram, sizeof(ram)) ? (void *)ram : NULL;
 	if (!ucode) {
 		printk(BIOS_WARNING, "%s not found. Skipping updates.\n", name);
 		timestamp_add_now(TS_READ_UCODE_END);
