@@ -72,6 +72,15 @@ static struct device_operations ops = {
 	.ops_pnp_mode     = &pnp_conf_mode_8787_aa,
 };
 
+/*
+ * Register 0x30 of these logical devices is not an activation bit. It has pin settings, or
+ * nothing, and must stay as the mainboard's bootblock left it.
+ */
+static struct device_operations ops_no_enable = {
+	.read_resources   = noop_read_resources,
+	.set_resources    = noop_set_resources,
+};
+
 static struct pnp_info pnp_dev_info[] = {
 	{ NULL, NCT6687D_PP, PNP_IO0 | PNP_IRQ0 | PNP_DRQ0 | PNP_MSC0, 0x0FF8,},
 	{ NULL, NCT6687D_SP1, PNP_IO0 | PNP_IRQ0 | PNP_MSC0, 0x0FF8, },
@@ -81,14 +90,14 @@ static struct pnp_info pnp_dev_info[] = {
 	{ NULL, NCT6687D_CIR, PNP_IO0 | PNP_IRQ0 | PNP_MSC0 | PNP_MSC1 | PNP_MSC2 | PNP_MSC3,
 		0x0FF8, },
 	{ NULL, NCT6687D_GPIO_0_7, PNP_IO0 | PNP_IRQ0, 0x0FF0,},
-	{ NULL, NCT6687D_P80_UART},
-	{ NULL, NCT6687D_GPIO_8_9_AF},
-	{ NULL, NCT6687D_ACPI, PNP_IO0 | PNP_IRQ0, 0x0FF8,},
+	{ &ops_no_enable, NCT6687D_P80_UART},
+	{ &ops_no_enable, NCT6687D_GPIO_8_9_AF},
+	{ NULL, NCT6687D_ACPI, PNP_IRQ0},
 	{ NULL, NCT6687D_EC, PNP_IO0 | PNP_IRQ0, 0x0FF8,},
 	{ NULL, NCT6687D_RTC},
-	{ NULL, NCT6687D_SLEEP_PWR},
-	{ NULL, NCT6687D_TACH_PWM},
-	{ NULL, NCT6687D_FREG},
+	{ &ops_no_enable, NCT6687D_SLEEP_PWR},
+	{ &ops_no_enable, NCT6687D_TACH_PWM},
+	{ &ops_no_enable, NCT6687D_FREG},
 };
 
 static void enable_dev(struct device *dev)
