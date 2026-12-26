@@ -39,4 +39,29 @@ config EFS_SPI_SPEED
 config EFS_SPI_MICRON_FLAG
 	default 2	# Written as 0x55
 
+config MS7C95_DUAL
+	bool "Live inside the vendor BIOS and be started by it"
+	select SOC_AMD_COMMON_BLOCK_SPI_BOOT_FROM_DRAM_COPY
+	help
+	  Build only what goes into the unused 480 KiB of the vendor's x86 firmware. The PSP copies
+	  it to DRAM together with that firmware. The vendor BIOS stays bootable. A small switch
+	  in its reset path starts this coreboot when Linux has asked for it through CMOS.
+
+if MS7C95_DUAL
+
+config FMDFILE
+	default "src/mainboard/msi/ms7c95/dual/dual.fmd"
+
+config AMDFW_CONFIG_FILE
+	string
+	default ""
+
+config SOC_AMD_COMMON_BLOCK_SPI_DRAM_COPY_BASE
+	default 0x9000000	# The last 2 MiB of the flash go to 0x9e00000
+
+config VERMEER_RESET_CODE_END
+	default 0xa000000
+
+endif
+
 endif

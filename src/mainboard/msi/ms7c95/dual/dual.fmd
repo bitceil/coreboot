@@ -1,0 +1,12 @@
+# Upper 16 MiB bank of the 32 MiB flash with the vendor BIOS in place.
+#
+# The vendor's x86 firmware, 0xe02000 to the end, isn't compressed. Everything named here is 0xff
+# padding inside it. The boot switch follows at 0xffa0e0 and the vendor's code at 0xffb000.
+FLASH 16M {
+	VENDOR@0x0 0xf80000
+	SWITCH_HEADER@0xf80000 0x1000
+	BIOS_BIN@0xf81000 0x8000
+	FMAP@0xf89000 0x1000
+	COREBOOT(CBFS)@0xf8a000 0x70000
+	VENDOR_RESET@0xffa000 0x6000
+}

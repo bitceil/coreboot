@@ -4,12 +4,15 @@
 #include <amdblocks/lpc.h>
 #include <bootblock_common.h>
 #include <commonlib/helpers.h>
+#include <device/pci_ops.h>
 #include <device/pnp_ops.h>
 #include <soc/southbridge.h>
 #include <superio/nuvoton/common/nuvoton.h>
 #include <superio/nuvoton/nct6687d/nct6687d.h>
 #include <superio/nuvoton/nct6687d/nct6687d_ec.h>
 #include <types.h>
+
+#include "dual/dual.h"
 
 #define SIO_PORT	0x4e
 #define SIO_DEV		PNP_DEV(SIO_PORT, 0)
@@ -67,8 +70,14 @@ static const struct {
 	{ 0x29, 0xfd, 0x00 },
 };
 
+/* The window of the flash below 4 GiB, 16 MiB as the vendor firmware sets it: start and end. */
+#define LPC_ROM_RANGE2		0x6c
+#define ROM_WINDOW_16M		0xffffff00
+
 void bootblock_mainboard_early_init(void)
 {
+	pci_write_config32(PCI_DEV(0, 0x14, 3), LPC_ROM_RANGE2, ROM_WINDOW_16M);
+
 	/* The Super I/O runs on this clock. */
 	misc_write32(MISC_CLK_CNTL1, misc_read32(MISC_CLK_CNTL1) | BP_X48M0_OUTPUT_EN);
 
@@ -91,4 +100,13 @@ void bootblock_mainboard_early_init(void)
 
 	if (CONFIG(CONSOLE_SERIAL))
 		nuvoton_enable_serial(SERIAL_DEV, CONFIG_TTYS0_BASE);
+}
+
+void bootblock_mainboard_init(void)
+{
+	if (!CONFIG(MS7C95_DUAL))
+		return;
+
+	start_new_record();
+	hang_guard_start();
 }
