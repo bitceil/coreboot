@@ -1,0 +1,4 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+config BOARD_MSI_B550M_PRO_VDH_WIFI
+	bool "B550M PRO-VDH WIFI (MS-7C95)"

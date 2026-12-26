@@ -1,0 +1,42 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+if BOARD_MSI_B550M_PRO_VDH_WIFI
+
+config BOARD_SPECIFIC_OPTIONS
+	def_bool y
+	select ACPI_S1_NOT_SUPPORTED
+	select AZALIA_HDA_CODEC_SUPPORT
+	select BOARD_ROMSIZE_KB_16384
+	select DRIVERS_AMD_PROMONTORY19
+	select DRIVERS_UART_8250IO
+	select PCIEXP_SUPPORT_RESIZABLE_BARS
+	select SOC_AMD_VERMEER
+	select SUPERIO_NUVOTON_NCT6687D
+	select VERMEER_SINGLE_LEVEL_AMDFW
+
+config MAINBOARD_DIR
+	default "msi/ms7c95"
+
+config MAINBOARD_PART_NUMBER
+	default "B550M PRO-VDH WIFI (MS-7C95)"
+
+config MAINBOARD_SMBIOS_MANUFACTURER
+	default "Micro-Star International Co., Ltd."
+
+config ALWAYS_ALLOW_ABOVE_4G_ALLOCATION
+	default y
+
+config PCIEXP_DEFAULT_MAX_RESIZABLE_BAR_BITS
+	default 36
+
+# As in the vendor's Embedded Firmware Structure
+config EFS_SPI_READ_MODE
+	default 5	# Quad IO (1-4-4)
+
+config EFS_SPI_SPEED
+	default 0	# 66.66 MHz
+
+config EFS_SPI_MICRON_FLAG
+	default 2	# Written as 0x55
+
+endif
