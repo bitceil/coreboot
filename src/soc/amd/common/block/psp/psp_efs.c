@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 #include <amdblocks/psp.h>
+#include <amdblocks/spi.h>
 #include <boot_device.h>
 #include <commonlib/region.h>
 #include <console/console.h>
@@ -11,12 +12,20 @@
 
 #define PSP_FW_FILE_HEADER_SIZE		256
 
+static const struct region_device *efs_boot_device(void)
+{
+	if (CONFIG(SOC_AMD_COMMON_BLOCK_SPI_BOOT_FROM_DRAM_COPY))
+		return fch_spi_flash_window();
+
+	return boot_device_ro();
+}
+
 bool read_efs_spi_settings(uint8_t *mode, uint8_t *speed)
 {
 	bool ret = false;
 	struct embedded_firmware *efs;
 
-	efs = rdev_mmap(boot_device_ro(), CONFIG_AMD_FWM_POSITION, sizeof(*efs));
+	efs = rdev_mmap(efs_boot_device(), CONFIG_AMD_FWM_POSITION, sizeof(*efs));
 	if (!efs)
 		return false;
 
@@ -43,14 +52,14 @@ bool read_efs_spi_settings(uint8_t *mode, uint8_t *speed)
 			printk(BIOS_ERR, "SPI speed/mode not set.\n");
 		}
 	}
-	rdev_munmap(boot_device_ro(), efs);
+	rdev_munmap(efs_boot_device(), efs);
 	return ret;
 }
 
 size_t efs_read_promontory_fw(void *buf)
 {
 	struct embedded_firmware *efs;
-	const struct region_device *boot_dev = boot_device_ro();
+	const struct region_device *boot_dev = efs_boot_device();
 	uint8_t file_header[PSP_FW_FILE_HEADER_SIZE + 8];
 	size_t read_bytes, fw_size;
 	uint32_t offset;

@@ -69,6 +69,19 @@ config SOC_AMD_COMMON_BLOCK_SPI_MMAP
 	  Developers must take care to place all x86 accessible firmware
 	  components in the mmap area.
 
+config SOC_AMD_COMMON_BLOCK_SPI_BOOT_FROM_DRAM_COPY
+	bool
+	depends on SOC_AMD_COMMON_BLOCK_SPI_MMAP
+	help
+	  Selected when everything that coreboot reads from its boot device is part of the
+	  image that the PSP copied to DRAM. The flash window is not used then.
+
+config SOC_AMD_COMMON_BLOCK_SPI_DRAM_COPY_BASE
+	hex
+	depends on SOC_AMD_COMMON_BLOCK_SPI_BOOT_FROM_DRAM_COPY
+	help
+	  Address in DRAM that corresponds to offset 0 of the flash.
+
 config EFS_SPI_READ_MODE
 	int
 	range 0 7

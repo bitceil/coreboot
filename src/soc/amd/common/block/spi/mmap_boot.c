@@ -25,7 +25,7 @@ static bool is_rom2_remapped(uint32_t rom2_start, uint32_t offset)
 	return ((fch_spi_get_rom2_page(rom2_start) & rom2_mask) != (offset & rom2_mask));
 }
 
-const struct region_device *boot_device_ro(void)
+const struct region_device *fch_spi_flash_window(void)
 {
 	/*
 	 * When ROM Armor is enabled, don't call FCH SPI functions
@@ -46,8 +46,26 @@ const struct region_device *boot_device_ro(void)
 	return &boot_dev.rdev;
 }
 
+#if CONFIG(SOC_AMD_COMMON_BLOCK_SPI_BOOT_FROM_DRAM_COPY)
+static const struct mem_region_device dram_copy = MEM_REGION_DEV_RO_INIT(
+	(void *)(uintptr_t)CONFIG_SOC_AMD_COMMON_BLOCK_SPI_DRAM_COPY_BASE, ROM_SIZE);
+
+const struct region_device *boot_device_ro(void)
+{
+	return &dram_copy.rdev;
+}
+#else
+const struct region_device *boot_device_ro(void)
+{
+	return fch_spi_flash_window();
+}
+#endif
+
 uint32_t spi_flash_get_mmap_windows(struct flash_mmap_window *table)
 {
+	if (CONFIG(SOC_AMD_COMMON_BLOCK_SPI_BOOT_FROM_DRAM_COPY))
+		return 0;
+
 	table->flash_base = 0;
 	table->host_base = (uint32_t)(uintptr_t)rom_base;
 	table->size = ROM_SIZE;

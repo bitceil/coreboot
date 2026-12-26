@@ -164,6 +164,12 @@ uint64_t fch_spi_get_rom3_page(uint64_t rom3_base);
 bool fch_spi_rom3_maps_to_bank3(void);
 bool fch_spi_rom_32bit(void);
 
+/*
+ * The flash as mapped below 4 GiB. It differs from boot_device_ro() when coreboot runs from the
+ * copy in DRAM. The PSP's directories are only here.
+ */
+const struct region_device *fch_spi_flash_window(void);
+
 /* Configures 4DW burst mode */
 void fch_spi_configure_4dw_burst(void);
 
